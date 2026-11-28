@@ -11,18 +11,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memory_stack/data/leaderboard.dart';
 import 'package:memory_stack/data/prefs.dart';
+import 'package:memory_stack/data/store.dart';
 import 'package:memory_stack/logic/ascension.dart';
+import 'package:memory_stack/logic/gate.dart';
+import 'package:memory_stack/logic/models.dart';
 import 'package:memory_stack/main.dart';
 import 'package:memory_stack/screens/ascension_view.dart';
+import 'package:memory_stack/screens/gate_page.dart';
 import 'package:memory_stack/screens/goal_celebration.dart';
 import 'package:memory_stack/screens/leaderboard_page.dart';
-import 'package:memory_stack/screens/gate_page.dart';
-import 'package:memory_stack/logic/gate.dart';
 import 'package:memory_stack/screens/quiz_page.dart';
 import 'package:memory_stack/screens/roadmap_page.dart';
 import 'package:memory_stack/screens/widgets.dart';
-import 'package:memory_stack/data/store.dart';
-import 'package:memory_stack/logic/models.dart';
 
 const fonts = r'C:/flutter/bin/cache/artifacts/material_fonts';
 
