@@ -8,10 +8,12 @@ import 'package:image_picker/image_picker.dart';
 import '../data/scan.dart';
 import '../data/store.dart';
 import '../logic/gate.dart';
+import '../logic/gate_tests.dart';
 import '../logic/models.dart';
 import '../logic/srs.dart';
 import 'aptitude_page.dart';
 import 'goal_celebration.dart';
+import 'open_link.dart';
 import 'widgets.dart';
 
 /// GATE DA: the syllabus as a journey of stops, each with its subtopics on a tracker line
@@ -390,7 +392,24 @@ class GateSectionPage extends StatelessWidget {
                 '${section.topics.where((t) => covered.contains(t.id)).length} of ${section.topics.length} covered',
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
+              if (gateTestSize(section.id) > 0)
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: section.color, minimumSize: const Size.fromHeight(48)),
+                  onPressed: () => GateView._open(context, AptReviewPage(store: store, cards: gateTest(section.id, cards))),
+                  icon: const Icon(Icons.quiz_rounded),
+                  label: Text('Take the test · ${gateTestSize(section.id)} MCQs'),
+                ),
+              for (final r in gateResources)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.menu_book_rounded, color: section.color),
+                  title: Text(r.name),
+                  subtitle: Text(Uri.parse(r.url).host),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => openLink(context, r.url),
+                ),
+              const SizedBox(height: 12),
               for (final (i, t) in section.topics.indexed)
                 IntrinsicHeight(
                   child: Row(

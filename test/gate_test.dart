@@ -3,8 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memory_stack/data/scan.dart';
 import 'package:memory_stack/data/store.dart';
 import 'package:memory_stack/logic/gate.dart';
+import 'package:memory_stack/logic/gate_tests.dart';
 
 void main() {
+  test('built-in probability test: valid cards on real subtopics, stable ids, keeps your schedule', () {
+    final cards = gateTest('prob', const []);
+    expect(cards.length, gateTestSize('prob'));
+    expect(cards.every((c) => c.isValid && gateLookup(gateTopicOf(c.topic)!)?.section.id == 'prob'), isTrue);
+    expect(cards.map((c) => c.id).toSet().length, cards.length);
+    final mine = cards.first.review(correct: true, on: DateTime(2026, 1, 1));
+    expect(gateTest('prob', [mine]).firstWhere((c) => c.id == mine.id).stage, mine.stage);
+    expect(gateTest('linalg', const []), isEmpty);
+  });
+
   test('syllabus ids are unique and tags round-trip', () {
     final ids = [for (final s in gateDa) ...s.topics.map((t) => t.id)];
     expect(ids.toSet().length, ids.length);
