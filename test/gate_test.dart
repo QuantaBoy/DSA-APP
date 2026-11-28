@@ -16,6 +16,19 @@ void main() {
     expect(gateTest('linalg', const []), isEmpty);
   });
 
+  test('every built-in test: valid cards, answer in range, topics in their own section', () {
+    for (final st in gateStreams) {
+      for (final s in st.sections) {
+        for (final c in gateTest(s.id, const [])) {
+          expect(c.isValid, isTrue, reason: c.question);
+          expect(c.answer, inInclusiveRange(0, c.options.length - 1), reason: c.question);
+          expect(gateLookup(gateTopicOf(c.topic)!)?.section.id, s.id, reason: c.question);
+        }
+      }
+    }
+    expect(gateTestSize('cs-os'), greaterThan(5));
+  });
+
   test('syllabus ids are unique and tags round-trip', () {
     final ids = [for (final st in gateStreams) ...st.topics.map((t) => t.id).where((id) => !id.startsWith('ga-'))];
     expect(ids.toSet().length, ids.length);
