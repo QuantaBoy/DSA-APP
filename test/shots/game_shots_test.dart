@@ -1,3 +1,6 @@
+@Tags(['shots'])
+library;
+
 // Renders the level system (rank strips, roadmap, System windows, party, leaderboard) to PNGs:
 // flutter test test/shots/game_shots_test.dart --update-goldens
 import 'dart:io';
