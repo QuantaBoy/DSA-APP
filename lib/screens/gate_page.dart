@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../data/prefs.dart';
 import '../data/scan.dart';
 import '../data/store.dart';
 import '../logic/gate.dart';
@@ -16,8 +17,9 @@ import 'goal_celebration.dart';
 import 'open_link.dart';
 import 'widgets.dart';
 
-/// GATE DA: the syllabus as a journey of stops, each with its subtopics on a tracker line
-/// (covered ● · up next ◉ · ahead ○), questions per subtopic, and AI import of question papers.
+/// GATE: first asks which stream you take (DA or CS), then shows that syllabus as a journey of stops,
+/// each with its subtopics on a tracker line (covered ● · up next ◉ · ahead ○), questions per subtopic,
+/// and AI import of question papers.
 class GateView extends StatelessWidget {
   const GateView({super.key, required this.store, required this.covered});
 
@@ -25,29 +27,37 @@ class GateView extends StatelessWidget {
   final Set<String> covered;
 
   @override
-  Widget build(BuildContext context) => StreamBuilder<List<AptCard>>(
-    stream: store.aptCards(),
-    builder: (context, snap) {
-      final cards = [...?snap.data?.where((c) => isGateCard(c.topic))];
-      final now = today();
-      final due = cards.where((c) => c.isDue(now)).toList();
-      final next = nextGateTopic(covered);
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(0, 12, 0, 120),
-        children: [
-          _Hero(store: store, covered: covered, cards: cards, due: due),
-          const SizedBox(height: 18),
-          for (final (i, s) in gateDa.indexed)
-            _Stop(
-              index: i,
-              section: s,
-              covered: covered,
-              cards: cards,
-              next: next,
-              last: i == gateDa.length - 1,
-              onOpen: () => _open(context, GateSectionPage(store: store, section: s)),
-            ),
-        ],
+  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
+    valueListenable: Prefs.gateStream,
+    builder: (context, id, _) {
+      final stream = gateStreamById(id);
+      if (stream == null) return const GateStreamPicker();
+      return StreamBuilder<List<AptCard>>(
+        stream: store.aptCards(),
+        builder: (context, snap) {
+          final tags = {for (final t in stream.topics) gateTag(t.id)};
+          final cards = [...?snap.data?.where((c) => tags.contains(c.topic))];
+          final now = today();
+          final due = cards.where((c) => c.isDue(now)).toList();
+          final next = nextGateTopic(stream, covered);
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(0, 12, 0, 120),
+            children: [
+              _Hero(store: store, stream: stream, covered: covered, cards: cards, due: due),
+              const SizedBox(height: 18),
+              for (final (i, s) in stream.sections.indexed)
+                _Stop(
+                  index: i,
+                  section: s,
+                  covered: covered,
+                  cards: cards,
+                  next: next,
+                  last: i == stream.sections.length - 1,
+                  onOpen: () => _open(context, GateSectionPage(store: store, section: s)),
+                ),
+            ],
+          );
+        },
       );
     },
   );
@@ -55,18 +65,84 @@ class GateView extends StatelessWidget {
   static void _open(BuildContext context, Widget page) => unawaited(Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page)));
 }
 
+/// Asked before the GATE journey: which paper you are taking. Changeable later from the journey's top card.
+class GateStreamPicker extends StatelessWidget {
+  const GateStreamPicker({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+      children: [
+        Text('Which GATE paper are you taking?', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
+        const SizedBox(height: 6),
+        Text('Pick your stream to see its roadmap. You can switch any time.', style: TextStyle(color: colors.onSurfaceVariant)),
+        const SizedBox(height: 20),
+        for (final s in gateStreams)
+          Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(color: s.sections.first.color.withValues(alpha: 0.5), width: 2),
+            ),
+            child: InkWell(
+              onTap: () {
+                unawaited(HapticFeedback.selectionClick());
+                Prefs.setGateStream(s.id);
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: s.sections.first.color,
+                      child: Text(s.short, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 4),
+                          Text(s.blurb, style: TextStyle(color: colors.onSurfaceVariant)),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${s.sections.length} sections · ${s.topics.length} subtopics',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.sections.first.color),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Top card: overall progress ring, counts, review and paper import.
 class _Hero extends StatelessWidget {
-  const _Hero({required this.store, required this.covered, required this.cards, required this.due});
+  const _Hero({required this.store, required this.stream, required this.covered, required this.cards, required this.due});
 
   final Store store;
+  final GateStream stream;
   final Set<String> covered;
   final List<AptCard> cards;
   final List<AptCard> due;
 
   @override
   Widget build(BuildContext context) {
-    final share = covered.length / gateTopicCount;
+    final done = stream.topics.where((t) => covered.contains(t.id)).length;
+    final share = done / stream.topics.length;
     final theme = Theme.of(context);
     return HeroCard(
       child: Column(
@@ -103,7 +179,7 @@ class _Hero extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'GATE DA JOURNEY',
+                      'GATE ${stream.short} JOURNEY',
                       style: TextStyle(
                         fontSize: 12,
                         letterSpacing: 1.6,
@@ -113,7 +189,7 @@ class _Hero extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${covered.length} of $gateTopicCount subtopics covered',
+                      '$done of ${stream.topics.length} subtopics covered',
                       style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 4),
@@ -140,9 +216,15 @@ class _Hero extends StatelessWidget {
                   foregroundColor: Colors.white,
                   side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
                 ),
-                onPressed: () => importGatePaper(context, store),
+                onPressed: () => importGatePaper(context, store, stream),
                 icon: const Icon(Icons.picture_as_pdf_rounded),
                 label: const Text('Import paper (PDF)'),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                onPressed: () => Prefs.setGateStream(null),
+                icon: const Icon(Icons.swap_horiz_rounded),
+                label: const Text('Change stream'),
               ),
             ],
           ),
@@ -623,13 +705,13 @@ class GateTopicPage extends StatelessWidget {
     store,
     source,
     topic: gateTag(topic.id),
-    extra: 'The questions are GATE Data Science & AI questions on ${topic.name}.',
+    extra: 'The questions are GATE ${gateStreamById(Prefs.gateStream.value)?.name ?? ''} questions on ${topic.name}.',
   );
 }
 
 /// Pick a question-paper PDF, let the AI pull out every question (solved, explained, filed under a subtopic),
 /// then check them all on one screen and save.
-Future<void> importGatePaper(BuildContext context, Store store) async {
+Future<void> importGatePaper(BuildContext context, Store store, GateStream stream) async {
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
   final List<PlatformFile> files;
@@ -664,7 +746,7 @@ Future<void> importGatePaper(BuildContext context, Store store) async {
   );
   final List<ScannedQuestion> found;
   try {
-    found = await scanQuestions(bytes, mimeType: 'application/pdf', extra: gatePrompt([for (final s in gateDa) ...s.topics]));
+    found = await scanQuestions(bytes, mimeType: 'application/pdf', extra: gatePrompt(stream.topics, stream.name));
   } on ScanException catch (e) {
     navigator.pop();
     messenger.showSnackBar(SnackBar(content: Text(e.message)));
@@ -677,7 +759,7 @@ Future<void> importGatePaper(BuildContext context, Store store) async {
   }
   final saved = await navigator.push<int>(
     MaterialPageRoute(
-      builder: (_) => _ImportPage(store: store, found: found, name: files.first.name),
+      builder: (_) => _ImportPage(store: store, stream: stream, found: found, name: files.first.name),
     ),
   );
   if ((saved ?? 0) > 0) {
@@ -687,9 +769,10 @@ Future<void> importGatePaper(BuildContext context, Store store) async {
 
 /// Every question the AI found, with its subtopic: untick the bad ones, fix a subtopic, save all.
 class _ImportPage extends StatefulWidget {
-  const _ImportPage({required this.store, required this.found, required this.name});
+  const _ImportPage({required this.store, required this.stream, required this.found, required this.name});
 
   final Store store;
+  final GateStream stream;
   final List<ScannedQuestion> found;
   final String name;
 
@@ -699,7 +782,7 @@ class _ImportPage extends StatefulWidget {
 
 class _ImportPageState extends State<_ImportPage> {
   late final _keep = List.filled(widget.found.length, true);
-  late final _topic = [for (final q in widget.found) gateLookup(q.subtopic ?? '') == null ? gateDa.last.topics.first.id : q.subtopic!];
+  late final _topic = [for (final q in widget.found) widget.stream.topics.any((t) => t.id == q.subtopic) ? q.subtopic! : widget.stream.sections.last.topics.first.id];
 
   void _save() {
     var n = 0;
@@ -761,7 +844,7 @@ class _ImportPageState extends State<_ImportPage> {
                               showDragHandle: true,
                               builder: (context) => ListView(
                                 children: [
-                                  for (final s in gateDa) ...[
+                                  for (final s in widget.stream.sections) ...[
                                     Padding(
                                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                                       child: Text(

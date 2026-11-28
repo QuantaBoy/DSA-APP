@@ -18,6 +18,9 @@ abstract final class Prefs {
   /// The sheet you follow (see sheets in sheet.dart).
   static final sheetId = ValueNotifier('a2z');
 
+  /// GATE stream you prepare for ('da' or 'cs', see gateStreams), or null before you pick one.
+  static final gateStream = ValueNotifier<String?>(null);
+
   /// Whether you joined the leaderboard on this device (the entry itself lives in Firestore).
   static final leaderboard = ValueNotifier(false);
 
@@ -47,7 +50,7 @@ abstract final class Prefs {
   static final seenTips = ValueNotifier<Set<String>>(const {});
 
   static const _theme = 'themeMode', _onboarding = 'seenOnboarding', _reminder = 'reminderMinutes';
-  static const _goal = 'dailyNewGoal', _tips = 'seenTips', _sheet = 'sheetId', _board = 'leaderboard', _leetcode = 'leetcodeUser';
+  static const _goal = 'dailyNewGoal', _tips = 'seenTips', _sheet = 'sheetId', _board = 'leaderboard', _leetcode = 'leetcodeUser', _gate = 'gateStream';
   static const _sounds = 'sounds', _streakDay = 'streakCelebrated';
   static const _goalDay = 'goalCelebrated', _active = 'lastActive';
   static const _title = 'equippedTitle', _seenLevel = 'seenLevel', _seenTitles = 'seenTitles';
@@ -73,6 +76,7 @@ abstract final class Prefs {
     sheetId.value = p.getString(_sheet) ?? 'a2z';
     leaderboard.value = p.getBool(_board) ?? false;
     leetcodeUser.value = p.getString(_leetcode);
+    gateStream.value = p.getString(_gate);
     equippedTitle.value = p.getString(_title);
     sounds.value = p.getBool(_sounds) ?? true;
     seenLevel = p.getInt(_seenLevel) ?? -1;
@@ -142,6 +146,11 @@ abstract final class Prefs {
   static void setSheet(String id) {
     sheetId.value = id;
     unawaited(_prefs().then((p) => p?.setString(_sheet, id)));
+  }
+
+  static void setGateStream(String? id) {
+    gateStream.value = id;
+    unawaited(_prefs().then((p) => id == null ? p?.remove(_gate) : p?.setString(_gate, id)));
   }
 
   static void setLeaderboard(bool joined) {

@@ -17,17 +17,19 @@ void main() {
   });
 
   test('syllabus ids are unique and tags round-trip', () {
-    final ids = [for (final s in gateDa) ...s.topics.map((t) => t.id)];
+    final ids = [for (final st in gateStreams) ...st.topics.map((t) => t.id).where((id) => !id.startsWith('ga-'))];
     expect(ids.toSet().length, ids.length);
-    expect(gateTopicCount, ids.length);
+    expect(gateStreamById('cs')!.topics.first.id, 'cs-logic');
+    expect(gateLookup('cs-deadlock')!.section.id, 'cs-os');
+    expect(gateStreamById(null), isNull);
     expect(gateTopicOf(gateTag('la-eigen')), 'la-eigen');
     expect(isGateCard('Percentages'), isFalse);
     expect(gateLookup('la-eigen')!.section.id, 'linalg');
   });
 
   test('the next subtopic is the first uncovered one in order', () {
-    expect(nextGateTopic({})!.id, 'prob-count');
-    expect(nextGateTopic({'prob-count'})!.id, 'prob-axioms');
+    expect(nextGateTopic(gateStreams.first, {})!.id, 'prob-count');
+    expect(nextGateTopic(gateStreams.first, {'prob-count'})!.id, 'prob-axioms');
     expect(sectionProgress(gateDa[2], {'calc-limits', 'calc-taylor'}), 0.5);
   });
 

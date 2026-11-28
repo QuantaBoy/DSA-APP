@@ -193,6 +193,7 @@ void main() {
 
   testWidgets('gate journey', (t) async {
     final store = Store('u', db: FakeFirebaseFirestore());
+    Prefs.gateStream.value = 'da';
     final covered = {...gateDa[0].topics.map((x) => x.id), ...gateDa[1].topics.take(3).map((x) => x.id)};
     await t.runAsync(() async {
       for (final id in covered) {

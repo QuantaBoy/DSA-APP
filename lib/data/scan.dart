@@ -30,8 +30,8 @@ class ScanException implements Exception {
 }
 
 /// What a GATE paper scan adds to the prompt: file each question under one syllabus subtopic id.
-String gatePrompt(List<({String id, String name})> topics) => '''
-These are GATE Data Science & AI exam questions. For numerical-answer questions, write 4 plausible options
+String gatePrompt(List<({String id, String name})> topics, [String paper = 'Data Science & AI']) => '''
+These are GATE $paper exam questions. For numerical-answer questions, write 4 plausible options
 including the correct value. For each question also give "subtopic": the id of the best matching syllabus
 subtopic from this list (id: name):
 ${topics.map((t) => '${t.id}: ${t.name}').join('\n')}''';
