@@ -1,5 +1,7 @@
 # Memory Stack
 
+[![CI](https://github.com/QuantaBoy/DSA-APP/actions/workflows/ci.yml/badge.svg)](https://github.com/QuantaBoy/DSA-APP/actions/workflows/ci.yml)
+
 **Spaced-repetition trainer for DSA interviews and GATE (CS / DA).** Solving a problem once is easy; remembering it in an interview three months later is not. Memory Stack schedules every problem you solve for review at growing intervals (1, 3, 7, 14, 30 … 365 days), so the patterns stick.
 
 Flutter · Firebase (Auth, Firestore, Firebase AI) · Android + Web · offline-first
