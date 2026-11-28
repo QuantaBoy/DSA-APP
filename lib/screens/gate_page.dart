@@ -100,7 +100,10 @@ class GateStreamPicker extends StatelessWidget {
                     CircleAvatar(
                       radius: 28,
                       backgroundColor: s.sections.first.color,
-                      child: Text(s.short, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+                      child: Text(
+                        s.short,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -782,7 +785,10 @@ class _ImportPage extends StatefulWidget {
 
 class _ImportPageState extends State<_ImportPage> {
   late final _keep = List.filled(widget.found.length, true);
-  late final _topic = [for (final q in widget.found) widget.stream.topics.any((t) => t.id == q.subtopic) ? q.subtopic! : widget.stream.sections.last.topics.first.id];
+  late final _topic = [
+    for (final q in widget.found)
+      widget.stream.topics.any((t) => t.id == q.subtopic) ? q.subtopic! : widget.stream.sections.last.topics.first.id,
+  ];
 
   void _save() {
     var n = 0;

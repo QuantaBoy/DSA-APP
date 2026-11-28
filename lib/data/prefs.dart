@@ -50,7 +50,12 @@ abstract final class Prefs {
   static final seenTips = ValueNotifier<Set<String>>(const {});
 
   static const _theme = 'themeMode', _onboarding = 'seenOnboarding', _reminder = 'reminderMinutes';
-  static const _goal = 'dailyNewGoal', _tips = 'seenTips', _sheet = 'sheetId', _board = 'leaderboard', _leetcode = 'leetcodeUser', _gate = 'gateStream';
+  static const _goal = 'dailyNewGoal',
+      _tips = 'seenTips',
+      _sheet = 'sheetId',
+      _board = 'leaderboard',
+      _leetcode = 'leetcodeUser',
+      _gate = 'gateStream';
   static const _sounds = 'sounds', _streakDay = 'streakCelebrated';
   static const _goalDay = 'goalCelebrated', _active = 'lastActive';
   static const _title = 'equippedTitle', _seenLevel = 'seenLevel', _seenTitles = 'seenTitles';
