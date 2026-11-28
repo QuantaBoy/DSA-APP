@@ -14,8 +14,10 @@ import 'solution_sheet.dart';
 
 /// Quick-fire quiz from your own stack: a timer per question, instant feedback, XP at the end.
 class QuizPage extends StatefulWidget {
-  const QuizPage({super.key, required this.store, required this.problems, required this.level});
+  const QuizPage({super.key, required this.store, required this.problems, required this.level, this.random});
 
+  /// Fixed seed for tests; a fresh one otherwise.
+  final Random? random;
   final Store store;
   final List<Problem> problems;
   final int level;
@@ -47,7 +49,7 @@ class _QuizPageState extends State<QuizPage> with SingleTickerProviderStateMixin
 
   /// Reads the solution cards of up to 15 random problems (one read each), then builds the quiz.
   Future<void> _build() async {
-    final rnd = Random();
+    final rnd = widget.random ?? Random();
     final picks = ([...widget.problems]..shuffle(rnd)).take(15).toList();
     final solutions = <String, Solution>{};
     for (final p in picks) {

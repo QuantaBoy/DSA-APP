@@ -125,7 +125,19 @@ void main() {
       ),
     ),
   );
-  testWidgets('stack', (t) => shot(t, 'stack', 'My stack', StackPage(store: Store('x'), problems: problems), tab: 2));
+  testWidgets(
+    'stack',
+    (t) => shot(
+      t,
+      'stack',
+      'My stack',
+      StackPage(
+        store: Store('x', db: FakeFirebaseFirestore()),
+        problems: problems,
+      ),
+      tab: 2,
+    ),
+  );
   testWidgets('stats', (t) => shot(t, 'stats', 'Stats', StatsPage(problems: problems, stats: stats), tab: 3));
   testWidgets(
     'sheet dark',
@@ -133,7 +145,10 @@ void main() {
       t,
       'sheet_dark',
       'A2Z Sheet',
-      SheetPage(store: Store('x'), problems: problems),
+      SheetPage(
+        store: Store('x', db: FakeFirebaseFirestore()),
+        problems: problems,
+      ),
       tab: 1,
       brightness: Brightness.dark,
     ),
@@ -144,7 +159,12 @@ void main() {
       t,
       'today_dark',
       'Hi, Three',
-      TodayPage(store: Store('x'), problems: problems, stats: stats, onOpenSheet: () {}),
+      TodayPage(
+        store: Store('x', db: FakeFirebaseFirestore()),
+        problems: problems,
+        stats: stats,
+        onOpenSheet: () {},
+      ),
       brightness: Brightness.dark,
     ),
   );
@@ -206,7 +226,17 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('flashcard_back.png'));
   });
-  testWidgets('interview', (t) => page(t, 'interview', InterviewSetupPage(store: Store('x'), problems: problems)));
+  testWidgets(
+    'interview',
+    (t) => page(
+      t,
+      'interview',
+      InterviewSetupPage(
+        store: Store('x', db: FakeFirebaseFirestore()),
+        problems: problems,
+      ),
+    ),
+  );
   testWidgets('leaderboard', (t) async {
     final board = Leaderboard(db: FakeFirebaseFirestore());
     await t.runAsync(() async {

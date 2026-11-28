@@ -1,9 +1,7 @@
-@Tags(['shots'])
-library;
-
 // Renders the level system (rank strips, roadmap, System windows, party, leaderboard) to PNGs:
 // flutter test test/shots/game_shots_test.dart --update-goldens
 import 'dart:io';
+import 'dart:math';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -157,7 +155,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: appTheme(Brightness.light),
-        home: QuizPage(store: store, problems: [p], level: 9),
+        home: QuizPage(store: store, problems: [p], level: 9, random: Random(1)),
       ),
     );
     for (var i = 0; i < 4; i++) {
