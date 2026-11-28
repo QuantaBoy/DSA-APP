@@ -13,7 +13,7 @@ void main() {
     expect(cards.map((c) => c.id).toSet().length, cards.length);
     final mine = cards.first.review(correct: true, on: DateTime(2026, 1, 1));
     expect(gateTest('prob', [mine]).firstWhere((c) => c.id == mine.id).stage, mine.stage);
-    expect(gateTest('linalg', const []), isEmpty);
+    expect(gateTest('no-such-section', const []), isEmpty);
   });
 
   test('every built-in test: valid cards, answer in range, topics in their own section', () {
